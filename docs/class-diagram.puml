@@ -1,0 +1,83 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 50
+title Diagramme de classes - translator-service
+
+package "ma.darija" as pkg {
+  class Main {
+    +BASE_URI : String
+    +startServer() : HttpServer
+    +main(args : String[]) : void
+  }
+
+  class HelloResource <<Resource>> {
+    +hello() : String
+  }
+
+  class TranslatorResource <<Resource>> {
+    -gemini : GeminiClient
+    +translate(request : TranslationRequest) : TranslationResponse
+  }
+
+  class GeminiClient {
+    -MODEL : String
+    -URL : String
+    -SYSTEM_PROMPT : String
+    -http : HttpClient
+    -mapper : ObjectMapper
+    +translate(text : String, sourceLang : String) : String
+  }
+
+  class BasicAuthFilter <<Filter>> {
+    -USER : String
+    -PASSWORD : String
+    +filter(ctx : ContainerRequestContext) : void
+    -safeEquals(a : String, b : String) : boolean
+    -reject(ctx : ContainerRequestContext) : void
+  }
+
+  class CorsFilter <<Filter>> {
+    +filter(req : ContainerRequestContext) : void
+    +filter(req, res : ContainerResponseContext) : void
+  }
+
+  annotation Secured <<NameBinding>>
+
+  class TranslationRequest <<record>> {
+    +text : String
+    +sourceLang : String
+  }
+
+  class TranslationResponse <<record>> {
+    +original : String
+    +sourceLang : String
+    +translation : String
+  }
+}
+
+interface ContainerRequestFilter <<jakarta.ws.rs>>
+interface ContainerResponseFilter <<jakarta.ws.rs>>
+class ResourceConfig <<Jersey>>
+class "Gemini API" as GeminiAPI <<externe>>
+
+Main ..> ResourceConfig : configure
+note right of Main
+  packages("ma.darija") :
+  Jersey découvre automatiquement
+  les ressources et les filtres
+end note
+
+TranslatorResource *-- GeminiClient
+TranslatorResource ..> TranslationRequest : reçoit
+TranslatorResource ..> TranslationResponse : renvoie
+TranslatorResource ..> Secured : annotée
+
+BasicAuthFilter ..|> ContainerRequestFilter
+BasicAuthFilter ..> Secured : lié à
+CorsFilter ..|> ContainerRequestFilter
+CorsFilter ..|> ContainerResponseFilter
+
+GeminiClient ..> GeminiAPI : HTTPS
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+title Diagramme de séquence - traduction d'un texte sélectionné
+
+actor Utilisateur
+participant "Extension Chrome" as Ext
+participant CorsFilter
+participant BasicAuthFilter as Auth
+participant TranslatorResource as Res
+participant GeminiClient as Gem
+participant "Gemini API" as API
+
+Utilisateur -> Ext : sélectionne un texte, clic droit "Traduire en Darija"
+Ext -> Ext : ouvre le side panel
+Ext -> CorsFilter : POST /api/translate (JSON + Authorization: Basic)
+CorsFilter -> Auth : requête transmise
+alt identifiants invalides
+  Auth --> Ext : 401 Unauthorized
+else identifiants valides
+  Auth -> Res : translate(request)
+  alt texte vide
+    Res --> Ext : 400 Bad Request
+  else texte valide
+    Res -> Gem : translate(text, sourceLang)
+    Gem -> API : POST generateContent (prompt système Darija)
+    API --> Gem : texte traduit
+    Gem --> Res : traduction
+    Res --> Ext : 200 OK {original, sourceLang, translation}
+  end
+end
+Ext --> Utilisateur : affiche la traduction dans le panneau
+@enduml

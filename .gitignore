@@ -1,0 +1,18 @@
+# IDE (contient la clé API de la configuration Run)
+.idea/
+*.iml
+
+# Java
+target/
+
+# Node / Expo
+node_modules/
+.expo/
+
+# Python
+.venv/
+__pycache__/
+
+# Secrets
+.env
+*.key
