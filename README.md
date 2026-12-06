@@ -67,6 +67,7 @@ curl -u admin:MOT_DE_PASSE -X POST http://localhost:8080/api/translate \
 - CORS est ouvert (`*`) pour faciliter les tests : à restreindre en production.
 - La qualité de la Darija dépend du modèle, et la latence de Gemini peut varier.
 - Le sujet cite la *Jakarta Authentication Specification* : l'authentification est ici implémentée avec un filtre Jakarta REST (`ContainerRequestFilter`), adapté à un conteneur embarqué.
+- La lecture à voix haute (text-to-speech) a été testée avec l'API TTS de Gemini, mais n'est pas incluse dans la version finale : Chrome sous Linux n'expose pas de voix arabe, et la voix Gemini lit de l'arabe standard, pas de la Darija.
 
 ## Diagrammes
 
